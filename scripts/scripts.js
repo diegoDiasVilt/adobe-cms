@@ -791,7 +791,7 @@ function findInRichTextBlock(el, block, getValue) {
 }
 
 function forceRichTextTheme(payload) {
-  const richTextBlocks = document.querySelectorAll(".texto-rico");
+  const richTextBlocks = document.querySelectorAll(".rich-text");
   if (richTextBlocks.length === 0) return;
 
   const themeColor = RICH_TEXT_THEME_COLORS[payload];

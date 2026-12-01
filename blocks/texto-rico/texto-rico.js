@@ -3,7 +3,7 @@ import { decodeBase64 } from "../../scripts/scripts.js";
 function wrapTables(block) {
   block.querySelectorAll("table").forEach((table) => {
     const wrapper = document.createElement("div");
-    wrapper.className = "texto-rico-table-wrapper";
+    wrapper.className = "rich-text-table-wrapper";
     table.replaceWith(wrapper);
     wrapper.append(table);
   });
@@ -32,6 +32,9 @@ function normalizeNonBreakingSpaces(html) {
 }
 
 export default function decorate(block) {
+  block.classList.add("rich-text");
+  block.parentElement.classList.add("rich-text-wrapper");
+
   const firstChild = block.children[0];
   const id = block.children[1];
 
