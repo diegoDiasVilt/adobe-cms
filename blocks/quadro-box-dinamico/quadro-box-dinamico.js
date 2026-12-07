@@ -54,8 +54,8 @@ const RADIUS_SCALE = {
 };
 const MIN_HEIGHT_RANGE = [50, 800];
 const BLOCK_OPTIONS = {
-  gap: ['--quadro-box-dinamico-gap', SPACING_SCALE],
-  boxalign: ['--quadro-box-dinamico-box-align', VERTICAL_ALIGN],
+  gap: ['--dynamic-box-gap', SPACING_SCALE],
+  boxalign: ['--dynamic-box-box-align', VERTICAL_ALIGN],
 };
 const ITEM_FIELDS = [
   'title',
@@ -120,7 +120,7 @@ function applyMinHeight(element, value) {
   if (!match) return;
   const [min, max] = MIN_HEIGHT_RANGE;
   const height = Math.min(Math.max(parseFloat(match[1]), min), max);
-  element.style.setProperty('--quadro-box-dinamico-min-height', `${height}px`);
+  element.style.setProperty('--dynamic-box-min-height', `${height}px`);
 }
 
 function applyColor(element, variable, value) {
@@ -208,7 +208,7 @@ function setupMasonry(container, items, maxColumns) {
   keepLaidOut(container, items, () => {
     const columns = Array.from({ length: getColumnCount(maxColumns, items.length) }, () => {
       const column = document.createElement('div');
-      column.className = 'quadro-box-dinamico-column';
+      column.className = 'dynamic-box-column';
       return column;
     });
     container.replaceChildren(...columns);
@@ -221,7 +221,7 @@ function measurePackingArea(container) {
   const left = parseFloat(styles.paddingLeft);
   const width = container.clientWidth - left - parseFloat(styles.paddingRight);
   const gap = parseFloat(styles.columnGap) || 0;
-  const cardMinWidth = parseFloat(styles.getPropertyValue('--quadro-box-dinamico-card-min-width')) || 0;
+  const cardMinWidth = parseFloat(styles.getPropertyValue('--dynamic-box-card-min-width')) || 0;
   return {
     left,
     top: parseFloat(styles.paddingTop),
@@ -257,7 +257,7 @@ function setupPackedMasonry(container, items, maxColumns) {
 
     items.forEach((item) => {
       const margin = parseFloat(getComputedStyle(item).marginLeft) || 0;
-      const customFraction = parseFloat(item.style.getPropertyValue('--quadro-box-dinamico-card-width'));
+      const customFraction = parseFloat(item.style.getPropertyValue('--dynamic-box-card-width'));
       const span = getCardSpan(isMobile ? 1 : customFraction || autoFraction, margin, area);
       item.style.width = `${Math.max(0, span * area.pitch - area.gap - 2 * margin)}px`;
 
@@ -309,7 +309,7 @@ function applyStyleReferences(items) {
 
 function buildItem({ row, cells, values }) {
   const itemDiv = document.createElement('div');
-  itemDiv.className = 'quadro-box-dinamico-item';
+  itemDiv.className = 'dynamic-box-item';
 
   Array.from(row.attributes).forEach((attr) => {
     if (attr.name.startsWith('data-')) {
@@ -317,35 +317,35 @@ function buildItem({ row, cells, values }) {
     }
   });
 
-  applyColor(itemDiv, '--quadro-box-dinamico-bg', values.background);
-  applyColor(itemDiv, '--quadro-box-dinamico-border-color', values.borderColor);
+  applyColor(itemDiv, '--dynamic-box-bg', values.background);
+  applyColor(itemDiv, '--dynamic-box-border-color', values.borderColor);
   [
-    ['--quadro-box-dinamico-item-gap', SPACING_SCALE, values.itemGap],
-    ['--quadro-box-dinamico-item-padding', SPACING_SCALE, values.padding],
-    ['--quadro-box-dinamico-item-margin', SPACING_SCALE, values.margin],
-    ['--quadro-box-dinamico-content-valign', VERTICAL_ALIGN, values.contentVerticalAlign],
-    ['--quadro-box-dinamico-content-align', HORIZONTAL_ALIGN, values.contentHorizontalAlign],
-    ['--quadro-box-dinamico-card-width', CARD_WIDTHS, values.cardWidth],
-    ['--quadro-box-dinamico-image-width', IMAGE_WIDTHS, values.imageWidth],
-    ['--quadro-box-dinamico-border-width', BORDER_WIDTHS, values.border],
-    ['--quadro-box-dinamico-radius', RADIUS_SCALE, values.borderRadius],
+    ['--dynamic-box-item-gap', SPACING_SCALE, values.itemGap],
+    ['--dynamic-box-item-padding', SPACING_SCALE, values.padding],
+    ['--dynamic-box-item-margin', SPACING_SCALE, values.margin],
+    ['--dynamic-box-content-valign', VERTICAL_ALIGN, values.contentVerticalAlign],
+    ['--dynamic-box-content-align', HORIZONTAL_ALIGN, values.contentHorizontalAlign],
+    ['--dynamic-box-card-width', CARD_WIDTHS, values.cardWidth],
+    ['--dynamic-box-image-width', IMAGE_WIDTHS, values.imageWidth],
+    ['--dynamic-box-border-width', BORDER_WIDTHS, values.border],
+    ['--dynamic-box-radius', RADIUS_SCALE, values.borderRadius],
   ].forEach(([variable, options, key]) => {
     applyOption(itemDiv, variable, options, key);
   });
   applyMinHeight(itemDiv, values.minHeight);
 
-  const title = createRichTextElement('quadro-box-dinamico-item-title', readRichText(cells.title));
-  const content = createRichTextElement('quadro-box-dinamico-item-content', readRichText(cells.content));
+  const title = createRichTextElement('dynamic-box-item-title', readRichText(cells.title));
+  const content = createRichTextElement('dynamic-box-item-content', readRichText(cells.content));
 
   let imageWrapper = null;
   const image = buildImage(cells.image, values.imageAlt);
   if (image) {
     imageWrapper = document.createElement('div');
-    imageWrapper.className = 'quadro-box-dinamico-item-image';
+    imageWrapper.className = 'dynamic-box-item-image';
     imageWrapper.append(image);
 
     const description = createRichTextElement(
-      'quadro-box-dinamico-item-image-description',
+      'dynamic-box-item-image-description',
       readRichText(cells.imageDescription),
     );
     if (description) imageWrapper.append(description);
@@ -354,7 +354,7 @@ function buildItem({ row, cells, values }) {
   const position = IMAGE_POSITIONS.includes(values.imagePosition) ? values.imagePosition : DEFAULT_IMAGE_POSITION;
   if (SIDE_POSITIONS.includes(position) && imageWrapper && (title || content)) {
     const textWrapper = document.createElement('div');
-    textWrapper.className = 'quadro-box-dinamico-item-text';
+    textWrapper.className = 'dynamic-box-item-text';
     [title, content].filter(Boolean).forEach((element) => textWrapper.append(element));
     itemDiv.append(textWrapper, imageWrapper);
     itemDiv.classList.add(`image-${position}`);
@@ -373,6 +373,9 @@ function buildItem({ row, cells, values }) {
 }
 
 export default async function decorate(block) {
+  block.classList.add('dynamic-box');
+  block.parentElement.classList.add('dynamic-box-wrapper');
+
   const config = readBlockConfig(block);
   if (config.id) block.id = config.id;
   Object.entries(BLOCK_OPTIONS).forEach(([field, [variable, options]]) => {
@@ -389,7 +392,7 @@ export default async function decorate(block) {
 
   block.innerHTML = '';
   if (items.length) {
-    itemsContainer.className = `quadro-box-dinamico-items columns-${Math.min(items.length, numCols)}`;
+    itemsContainer.className = `dynamic-box-items columns-${Math.min(items.length, numCols)}`;
     block.append(itemsContainer);
     if (block.classList.contains('masonry')) {
       if (hasCustomWidth) {
