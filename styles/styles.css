@@ -168,7 +168,7 @@ pre {
     background-position: 0% bottom, 0% 0;
   }
 }
-conceito-chave {
+conceito-chave[data-processed] {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   position: relative;
@@ -184,10 +184,14 @@ conceito-chave {
   animation: figma-shine-combined 3s linear infinite alternate;
 }
 
-conceito-chave:hover {
+conceito-chave[data-processed]:hover {
   animation: none;
   background-image: none;
   background-color: #e5edfa;
+}
+
+span:has(> conceito-chave) {
+  background-color: transparent !important;
 }
 
 .conceito-tooltip-text {
