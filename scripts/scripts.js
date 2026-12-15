@@ -15,6 +15,7 @@ import decorateSectionBackgrounds from "./section-background.js";
 
 const IS_PDF =
   new URLSearchParams(window.location.search).get("mode") === "pdf";
+const IS_EXPORT_UNIT = window.name === "export-unit";
 
 function resetPrintLayout() {
   document.documentElement.classList.remove("pdf-mode");
@@ -609,18 +610,20 @@ function makeConceitosInteractive() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  makeConceitosInteractive();
-
-  const observer = new MutationObserver(() => {
+if (!IS_EXPORT_UNIT) {
+  document.addEventListener("DOMContentLoaded", () => {
     makeConceitosInteractive();
-  });
 
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
+    const observer = new MutationObserver(() => {
+      makeConceitosInteractive();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
   });
-});
+}
 
 let readingRuler = null;
 const RULER_HEIGHT_PX = 42;
