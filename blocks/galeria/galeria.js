@@ -1,33 +1,40 @@
 import { decodeBase64, isInEditor, createOptimizedPicture } from '../../scripts/scripts.js';
 
 function handleImage(imageElement) {
-  const img = imageElement?.children[0];
-  const title = imageElement?.children[1];
-  const desc = imageElement?.children[2];
+  if (!imageElement) return '';
+  const img = imageElement.children[0];
+  const title = imageElement.children[1];
+  const desc = imageElement.children[2];
   const titleText = title?.textContent.trim();
   const descText = desc?.textContent.trim();
 
-  title.remove();
-  desc.remove();
+  title?.remove();
+  desc?.remove();
 
-  const pictureElement = img.querySelector('picture');
-  if (!pictureElement) return imageElement?.outerHTML;
+  const pictureElement = img?.querySelector('picture');
+  if (!pictureElement) return imageElement.outerHTML;
 
   const pic = createOptimizedPicture(pictureElement);
   pictureElement.replaceWith(pic);
 
-  const imgHeader = document.createElement('figcaption');
-  const imgFooter = document.createElement('figcaption');
+  // Title and source sit outside the picture, as in the Imagem block.
+  img.classList.add('gallery-image');
 
-  imgHeader.textContent = titleText;
-  imgHeader.classList.add('img-header');
-  pictureElement.insertBefore(imgHeader, pictureElement.firstChild);
+  if (titleText) {
+    const imgHeader = document.createElement('div');
+    imgHeader.classList.add('img-header');
+    imgHeader.textContent = titleText;
+    img.prepend(imgHeader);
+  }
 
-  imgFooter.textContent = descText;
-  imgFooter.classList.add('img-footer');
-  pictureElement.appendChild(imgFooter);
+  if (descText) {
+    const imgFooter = document.createElement('div');
+    imgFooter.classList.add('img-footer');
+    imgFooter.textContent = descText;
+    img.append(imgFooter);
+  }
 
-  return imageElement?.outerHTML;
+  return imageElement.outerHTML;
 }
 
 function handleText(textElement) {
