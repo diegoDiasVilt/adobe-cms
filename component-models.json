@@ -2379,6 +2379,20 @@
         "label": "Layout vertical"
       },
       {
+        "name": "classes_image_zoom",
+        "component": "boolean",
+        "label": "Zoom nas imagens",
+        "description": "Quando estiver checkado o efeito de hover nas imagens é um zoom de 50%",
+        "condition": {
+          "!==": [
+            {
+              "var": "variant"
+            },
+            "text-only"
+          ]
+        }
+      },
+      {
         "component": "text",
         "name": "id",
         "label": "Identificador do componente",
@@ -2418,7 +2432,7 @@
         "label": "Título da imagem"
       },
       {
-        "component": "text",
+        "component": "richtext",
         "name": "description",
         "label": "Descrição da imagem",
         "description": "Fonte da imagem, por exemplo"

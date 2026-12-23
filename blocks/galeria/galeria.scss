@@ -3,6 +3,27 @@
   h1,h2,h3,h4,h5,h6{
     margin: 15px 0;
   }
+  // Image centered with its title and source in every variation and layout
+  .gallery-image{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    picture{
+      max-width: 100%;
+    }
+  }
+  // Same title and source style as the Imagem block
+  .img-header, .img-footer{
+    text-align: center;
+    font-size: 80%;
+    color: #6c757d;
+    margin: 10px 0;
+    line-height: 1.4;
+    p{
+      margin: 0;
+    }
+  }
   &:not(.image-only){
     border: 1px solid var(--background-color);
     padding: 15px;
@@ -34,20 +55,6 @@
     }
     p{
       margin: 0;
-    }
-    .img-footer{
-      text-align: center;
-      font-size: 80%;
-      color: #6c757d;
-      margin: 10px 0;
-      line-height: 1;
-    }
-    .img-header{
-      text-align: center;
-      font-size: 1.25rem;
-      margin: 10px 0;
-      line-height: 1;
-      font-weight: 500;
     }
     .splide{
       &--slide{
@@ -163,20 +170,6 @@
             height: 100%;
             display: block;
             text-align: center;
-            .img-footer{
-              text-align: center;
-              font-size: 80%;
-              color: #6c757d;
-              margin: 10px 0;
-              line-height: 1;
-            }
-            .img-header{
-              text-align: center;
-              font-size: 1.25rem;
-              margin: 10px 0;
-              line-height: 1;
-              font-weight: 500;
-            }
           }
         }
       }
@@ -291,5 +284,15 @@ body.pdf-mode {
         max-width: 100%;
         height: auto;
     }
+  }
+}
+
+// Same zoom as the Imagem block
+.galeria.image-zoom picture.zoom-in{
+  overflow: hidden;
+  cursor: zoom-in;
+  img{
+    display: block;
+    transition: transform 0.3s ease;
   }
 }

@@ -1,33 +1,80 @@
 import { decodeBase64, isInEditor, createOptimizedPicture } from '../../scripts/scripts.js';
 
+// Rich text fields are saved as base64-encoded HTML. A caption saved before its field became
+// rich text is plain text, so anything that does not decode to markup is shown as it came.
+function captionHtml(cell) {
+  const raw = cell?.textContent?.trim();
+  if (!raw) return '';
+  try {
+    const bytes = Uint8Array.from(atob(raw), (char) => char.charCodeAt(0));
+    const html = new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim();
+    if (html.startsWith('<')) return html;
+  } catch (e) {
+    // not base64-encoded markup: plain text
+  }
+  const escaped = document.createElement('div');
+  escaped.textContent = raw;
+  return escaped.innerHTML;
+}
+
 function handleImage(imageElement) {
-  const img = imageElement?.children[0];
-  const title = imageElement?.children[1];
-  const desc = imageElement?.children[2];
+  if (!imageElement) return '';
+  const img = imageElement.children[0];
+  const title = imageElement.children[1];
+  const desc = imageElement.children[2];
   const titleText = title?.textContent.trim();
-  const descText = desc?.textContent.trim();
+  const descHtml = captionHtml(desc);
 
-  title.remove();
-  desc.remove();
+  title?.remove();
+  desc?.remove();
 
-  const pictureElement = img.querySelector('picture');
-  if (!pictureElement) return imageElement?.outerHTML;
+  const pictureElement = img?.querySelector('picture');
+  if (!pictureElement) return imageElement.outerHTML;
 
   const pic = createOptimizedPicture(pictureElement);
   pictureElement.replaceWith(pic);
 
-  const imgHeader = document.createElement('figcaption');
-  const imgFooter = document.createElement('figcaption');
+  // Title and source sit outside the picture, as in the Imagem block, so the zoomed image
+  // never covers them.
+  img.classList.add('gallery-image');
 
-  imgHeader.textContent = titleText;
-  imgHeader.classList.add('img-header');
-  pictureElement.insertBefore(imgHeader, pictureElement.firstChild);
+  if (titleText) {
+    const imgHeader = document.createElement('div');
+    imgHeader.classList.add('img-header');
+    imgHeader.textContent = titleText;
+    img.prepend(imgHeader);
+  }
 
-  imgFooter.textContent = descText;
-  imgFooter.classList.add('img-footer');
-  pictureElement.appendChild(imgFooter);
+  if (descHtml) {
+    const imgFooter = document.createElement('div');
+    imgFooter.classList.add('img-footer');
+    imgFooter.innerHTML = descHtml;
+    img.append(imgFooter);
+  }
 
-  return imageElement?.outerHTML;
+  return imageElement.outerHTML;
+}
+
+// Same hover effect as the Imagem block: the image grows 50% around the cursor.
+function enableZoom(block) {
+  block.querySelectorAll('.gallery-image picture').forEach((picture) => {
+    const image = picture.querySelector('img');
+    if (!image) return;
+    picture.classList.add('zoom-in');
+
+    picture.addEventListener('mousemove', (e) => {
+      const rect = picture.getBoundingClientRect();
+      const moveX = ((e.clientX - rect.left) / picture.offsetWidth) * 100;
+      const moveY = ((e.clientY - rect.top) / picture.offsetHeight) * 100;
+      image.style.transformOrigin = `${moveX}% ${moveY}%`;
+    });
+    picture.addEventListener('mouseenter', () => {
+      image.style.transform = 'scale(1.5)';
+    });
+    picture.addEventListener('mouseleave', () => {
+      image.style.transform = 'scale(1)';
+    });
+  });
 }
 
 function handleText(textElement) {
@@ -183,5 +230,9 @@ export default function decorate(block) {
         pagination: true,
       }).mount();
     }
+  }
+
+  if (!isPdf && block.classList.contains('image-zoom')) {
+    enableZoom(block);
   }
 }

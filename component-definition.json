@@ -780,7 +780,8 @@
                   "filter": "galeria",
                   "classes": "default",
                   "variant": "text-only",
-                  "classes_layout_stacked": false
+                  "classes_layout_stacked": false,
+                  "classes_image_zoom": false
                 }
               }
             }
