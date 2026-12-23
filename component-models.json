@@ -2418,7 +2418,7 @@
         "label": "Título da imagem"
       },
       {
-        "component": "text",
+        "component": "richtext",
         "name": "description",
         "label": "Descrição da imagem",
         "description": "Fonte da imagem, por exemplo"
