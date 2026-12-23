@@ -34,7 +34,8 @@ function handleImage(imageElement) {
   const pic = createOptimizedPicture(pictureElement);
   pictureElement.replaceWith(pic);
 
-  // Title and source sit outside the picture, as in the Imagem block.
+  // Title and source sit outside the picture, as in the Imagem block, so the zoomed image
+  // never covers them.
   img.classList.add('gallery-image');
 
   if (titleText) {
@@ -52,6 +53,28 @@ function handleImage(imageElement) {
   }
 
   return imageElement.outerHTML;
+}
+
+// Same hover effect as the Imagem block: the image grows 50% around the cursor.
+function enableZoom(block) {
+  block.querySelectorAll('.gallery-image picture').forEach((picture) => {
+    const image = picture.querySelector('img');
+    if (!image) return;
+    picture.classList.add('zoom-in');
+
+    picture.addEventListener('mousemove', (e) => {
+      const rect = picture.getBoundingClientRect();
+      const moveX = ((e.clientX - rect.left) / picture.offsetWidth) * 100;
+      const moveY = ((e.clientY - rect.top) / picture.offsetHeight) * 100;
+      image.style.transformOrigin = `${moveX}% ${moveY}%`;
+    });
+    picture.addEventListener('mouseenter', () => {
+      image.style.transform = 'scale(1.5)';
+    });
+    picture.addEventListener('mouseleave', () => {
+      image.style.transform = 'scale(1)';
+    });
+  });
 }
 
 function handleText(textElement) {
@@ -207,5 +230,9 @@ export default function decorate(block) {
         pagination: true,
       }).mount();
     }
+  }
+
+  if (!isPdf && block.classList.contains('image-zoom')) {
+    enableZoom(block);
   }
 }

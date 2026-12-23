@@ -286,3 +286,13 @@ body.pdf-mode {
     }
   }
 }
+
+// Same zoom as the Imagem block
+.galeria.image-zoom picture.zoom-in{
+  overflow: hidden;
+  cursor: zoom-in;
+  img{
+    display: block;
+    transition: transform 0.3s ease;
+  }
+}

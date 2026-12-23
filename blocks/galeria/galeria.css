@@ -242,3 +242,12 @@ body.pdf-mode .galeria img {
   max-width: 100%;
   height: auto;
 }
+
+.galeria.image-zoom picture.zoom-in {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.galeria.image-zoom picture.zoom-in img {
+  display: block;
+  transition: transform 0.3s ease;
+}
